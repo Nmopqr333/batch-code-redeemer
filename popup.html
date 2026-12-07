@@ -97,6 +97,10 @@
   details[open] summary::before { content: "– "; }
   details label { display: block; color: var(--dim); font-size: 11px; margin-top: 8px; }
   details input { margin-top: 3px; }
+
+  footer { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+  footer a { color: var(--dim); text-decoration: none; }
+  footer a:hover { color: var(--accent); }
 </style>
 </head>
 <body>
@@ -148,6 +152,11 @@
     <label>Code box CSS selector<input id="inputSel" type="text" placeholder="auto-detect"></label>
     <label>Redeem button CSS selector<input id="buttonSel" type="text" placeholder="auto-detect"></label>
   </details>
+
+  <footer>
+    <a href="https://github.com/Nmopqr333/batch-code-redeemer" target="_blank" rel="noopener">Source code on GitHub ↗</a>
+    <span id="ver"></span>
+  </footer>
 
   <script src="popup.js"></script>
 </body>

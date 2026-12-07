@@ -82,6 +82,7 @@ $("codes").addEventListener("input", () => {
 
 async function init() {
   const s = await state();
+  if (browser.runtime && browser.runtime.getManifest) $("ver").textContent = "v" + browser.runtime.getManifest().version;
   $("delay").value = s.settings.delay;
   $("inputSel").value = s.settings.inputSel;
   $("buttonSel").value = s.settings.buttonSel;
