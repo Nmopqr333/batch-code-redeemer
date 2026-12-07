@@ -1,0 +1,4 @@
+# Build outputs: publish signed builds as GitHub Releases instead
+*.zip
+*.xpi
+web-ext-artifacts/

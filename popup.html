@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --bg: #0a0c0b;
+    --panel: #121614;
+    --panel-2: #181d1a;
+    --line: #2a312d;
+    --text: #e6ebe7;
+    --dim: #8b958f;
+    --accent: #c4f03b;      /* tactical lime */
+    --accent-ink: #0a0c0b;
+    --ok: #c4f03b;
+    --warn: #f0b43b;
+    --bad: #f0503b;
+    --unk: #8b958f;
+    --cond: "Bahnschrift SemiCondensed", "Bahnschrift", "Arial Narrow", "Roboto Condensed", sans-serif;
+    --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    width: 380px; margin: 0; padding: 14px;
+    background:
+      linear-gradient(rgba(196,240,59,.025) 1px, transparent 1px) 0 0 / 100% 22px,
+      linear-gradient(90deg, rgba(196,240,59,.025) 1px, transparent 1px) 0 0 / 22px 100%,
+      var(--bg);
+    color: var(--text); font: 13px var(--cond);
+  }
+
+  /* Header */
+  header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .mark { width: 30px; height: 30px; border: 2px solid var(--accent); display: grid; place-items: center; transform: rotate(45deg); }
+  .mark::after { content: ""; width: 10px; height: 10px; background: var(--accent); }
+  h1 { margin: 0; font: 700 19px/1 var(--cond); letter-spacing: .14em; text-transform: uppercase; }
+  .sub { color: var(--dim); font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; margin-top: 3px; }
+
+  /* Bracketed HUD panel */
+  .panel { position: relative; background: var(--panel); border: 1px solid var(--line); padding: 10px; margin-bottom: 10px; }
+  .panel::before, .panel::after { content: ""; position: absolute; width: 10px; height: 10px; border: 2px solid var(--accent); }
+  .panel::before { top: -2px; left: -2px; border-right: 0; border-bottom: 0; }
+  .panel::after { bottom: -2px; right: -2px; border-left: 0; border-top: 0; }
+  .label { font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); margin-bottom: 6px; display: flex; justify-content: space-between; }
+
+  textarea, input[type=text], input[type=number] {
+    width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line);
+    font: 12px var(--mono); padding: 8px; outline: none; border-radius: 0;
+  }
+  textarea { height: 96px; resize: vertical; }
+  textarea:focus, input:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  input[type=number] { width: 56px; text-align: center; padding: 5px; }
+
+  .row { display: flex; gap: 6px; align-items: center; }
+  .between { justify-content: space-between; }
+  .delay { color: var(--dim); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+
+  button {
+    font: 700 12px var(--cond); letter-spacing: .16em; text-transform: uppercase;
+    background: transparent; color: var(--text); border: 1px solid var(--line);
+    padding: 8px 0; cursor: pointer; flex: 1; border-radius: 0;
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    transition: background .12s, border-color .12s, color .12s;
+  }
+  button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); flex: 2; }
+  button.primary:hover:not(:disabled) { background: #d8ff63; color: var(--accent-ink); }
+  button:disabled { opacity: .3; cursor: default; }
+  button.small { flex: 0; padding: 4px 10px; font-size: 10.5px; }
+
+  /* Status + progress */
+  #status { font-size: 12px; line-height: 1.35; padding-left: 8px; border-left: 3px solid var(--accent); }
+  #status.paused { border-left-color: var(--warn); color: var(--warn); }
+  .bar { height: 4px; background: var(--bg); border: 1px solid var(--line); margin: 8px 0; }
+  #fill { height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+  .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .chip { background: var(--panel-2); border: 1px solid var(--line); padding: 5px 0; text-align: center; }
+  .chip b { display: block; font: 700 17px/1 var(--cond); }
+  .chip span { font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+  .chip.ok b { color: var(--ok); } .chip.warn b { color: var(--warn); }
+  .chip.bad b { color: var(--bad); } .chip.unk b { color: var(--unk); }
+
+  /* Results */
+  #results { max-height: 190px; overflow-y: auto; margin-top: 4px; }
+  #results::-webkit-scrollbar, #results { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .res { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .res:last-child { border-bottom: 0; }
+  .res .code { font: 12px var(--mono); }
+  .res .msg { grid-column: 1 / -1; color: var(--dim); font-size: 11px; }
+  .tag { font: 700 9.5px var(--cond); letter-spacing: .16em; text-transform: uppercase; padding: 2px 6px; border: 1px solid; align-self: center; }
+  .tag.success { color: var(--ok); } .tag.already { color: var(--warn); }
+  .tag.invalid { color: var(--bad); } .tag.unknown { color: var(--unk); }
+  .empty { color: var(--dim); font-size: 11px; text-align: center; padding: 10px 0; letter-spacing: .1em; text-transform: uppercase; }
+
+  details summary { cursor: pointer; color: var(--dim); font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; list-style: none; }
+  details summary::before { content: "+ "; color: var(--accent); }
+  details[open] summary::before { content: "– "; }
+  details label { display: block; color: var(--dim); font-size: 11px; margin-top: 8px; }
+  details input { margin-top: 3px; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="mark"></div>
+    <div>
+      <h1>Code Redeemer</h1>
+      <div class="sub">Batch redeem · Log in &amp; open redeem page first</div>
+    </div>
+  </header>
+
+  <div class="panel">
+    <div class="label"><span>Codes</span><span id="parsed"></span></div>
+    <textarea id="codes" placeholder="Paste codes: any format, e.g. XXXX-XXXXX-XXXX//XXXX-..." spellcheck="false"></textarea>
+    <div class="delay">Delay between codes <input id="delay" type="number" min="1" max="120" value="5"> sec</div>
+  </div>
+
+  <div class="row" style="margin-bottom:10px">
+    <button id="start" class="primary">Deploy</button>
+    <button id="pause">Pause</button>
+    <button id="resume">Resume</button>
+    <button id="stop">Abort</button>
+  </div>
+
+  <div class="panel">
+    <div id="status">Standing by</div>
+    <div class="bar"><div id="fill"></div></div>
+    <div class="chips">
+      <div class="chip ok"><b id="c-success">0</b><span>Redeemed</span></div>
+      <div class="chip warn"><b id="c-already">0</b><span>Used</span></div>
+      <div class="chip bad"><b id="c-invalid">0</b><span>Invalid</span></div>
+      <div class="chip unk"><b id="c-unknown">0</b><span>Unclear</span></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="row between">
+      <div class="label" style="margin:0">Intel log</div>
+      <div class="row">
+        <button id="copy" class="small">Copy</button>
+        <button id="clear" class="small">Clear</button>
+      </div>
+    </div>
+    <div id="results"></div>
+  </div>
+
+  <details>
+    <summary>Advanced selectors</summary>
+    <label>Code box CSS selector<input id="inputSel" type="text" placeholder="auto-detect"></label>
+    <label>Redeem button CSS selector<input id="buttonSel" type="text" placeholder="auto-detect"></label>
+  </details>
+
+  <script src="popup.js"></script>
+</body>
+</html>

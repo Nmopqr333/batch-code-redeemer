@@ -1,0 +1,32 @@
+{
+  "manifest_version": 2,
+  "name": "Batch Code Redeemer",
+  "version": "1.0.1",
+  "description": "Paste a list of your codes and redeem them one by one on the callofduty.com redeem page while you're logged in.",
+  "icons": {
+    "48": "icon.svg",
+    "96": "icon.svg"
+  },
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["*://*.callofduty.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_action": {
+    "default_popup": "popup.html",
+    "default_title": "Batch Code Redeemer",
+    "default_icon": "icon.svg"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "{c02ee155-bb79-4db9-b945-7cc311d6892e}",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  }
+}
