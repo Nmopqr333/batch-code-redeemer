@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Batch Code Redeemer",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Redeem a list of your own codes one by one on the callofduty.com redeem page. Open source: github.com/Nmopqr333/batch-code-redeemer",
   "homepage_url": "https://github.com/Nmopqr333/batch-code-redeemer",
   "icons": {
